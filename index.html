@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Campus Photo Kit：为高校全媒体中心和摄影社团设计的本地照片归档工具。批量重命名、压缩、加水印并导出 ZIP，照片不上传。">
+  <title>Campus Photo Kit｜校园影像归档助手</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">OPEN SOURCE · v0.1</p>
+        <h1>Campus Photo Kit</h1>
+        <p class="subtitle">校园影像归档助手：批量重命名、压缩、加水印，一次导出。</p>
+      </div>
+      <div class="privacy-badge">
+        <strong>本地处理</strong>
+        <span>照片不会上传到服务器</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title">1. 归档设置</h2>
+      <div class="grid two">
+        <label>拍摄日期
+          <input id="dateInput" type="date">
+        </label>
+        <label>活动名称
+          <input id="eventInput" type="text" value="校园活动" maxlength="40" placeholder="例如：迎新晚会">
+        </label>
+        <label>摄影师（可选）
+          <input id="photographerInput" type="text" maxlength="30" placeholder="例如：小明">
+        </label>
+        <label>起始序号
+          <input id="startInput" type="number" min="1" max="999" value="1">
+        </label>
+      </div>
+
+      <div class="grid two">
+        <label>导出尺寸
+          <select id="presetSelect">
+            <option value="original">原始尺寸（仅重新编码）</option>
+            <option value="archive" selected>归档长边 2560 px</option>
+            <option value="wechat">公众号封面 900 × 383</option>
+            <option value="xiaohongshu">小红书 1080 × 1440</option>
+            <option value="douyin">抖音封面 1080 × 1920</option>
+            <option value="square">方形 1080 × 1080</option>
+          </select>
+        </label>
+        <label>适配方式
+          <select id="modeSelect">
+            <option value="fit" selected>完整保留画面（不裁切）</option>
+            <option value="crop">填满尺寸（居中裁切）</option>
+          </select>
+        </label>
+        <label>导出格式
+          <select id="formatSelect">
+            <option value="image/jpeg" selected>JPEG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </label>
+        <label>图片质量 <output id="qualityOutput">86%</output>
+          <input id="qualityInput" type="range" min="40" max="100" value="86">
+        </label>
+      </div>
+
+      <label>水印文字（可选，右下角）
+        <input id="watermarkInput" type="text" maxlength="60" placeholder="例如：校园全媒体中心">
+      </label>
+
+      <label class="check">
+        <input id="contactSheetInput" type="checkbox" checked>
+        同时生成照片联系表 contact-sheet.jpg
+      </label>
+
+      <p class="preview-line">文件名预览：<code id="namePreview"></code></p>
+      <p class="note">导出时会重新编码图片，因此 EXIF 等元数据不会保留。原始照片请另行备份。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="photos-title">
+      <div class="section-head">
+        <h2 id="photos-title">2. 选择照片</h2>
+        <div class="actions">
+          <button id="demoButton" type="button" class="secondary">载入示例图</button>
+          <button id="clearButton" type="button" class="ghost" disabled>清空</button>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="选择或拖入照片">
+        <strong>拖入照片，或点击选择</strong>
+        <span>支持 JPG、PNG、WebP；可一次选择多张</span>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="toolbar">
+        <p id="summary" class="summary">还没有照片</p>
+        <div class="actions">
+          <button id="sortNameButton" type="button" class="ghost" disabled>按文件名排序</button>
+          <button id="sortDateButton" type="button" class="ghost" disabled>按修改时间排序</button>
+        </div>
+      </div>
+
+      <ol id="photoList" class="photo-list"></ol>
+
+      <button id="exportButton" type="button" class="primary" disabled>处理并下载 ZIP</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Campus Photo Kit v0.1 · MIT License</span>
+    <span>为高校全媒体中心、摄影社团与校园活动记录而做。</span>
+  </footer>
+
+  <script src="src/utils.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

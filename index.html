@@ -11,7 +11,7 @@
   <header class="hero">
     <div class="wrap hero-inner">
       <div>
-        <p class="eyebrow">OPEN SOURCE · v0.1</p>
+        <p class="eyebrow">OPEN SOURCE · v0.2</p>
         <h1>Campus Photo Kit</h1>
         <p class="subtitle">校园影像归档助手：批量重命名、压缩、加水印，一次导出。</p>
       </div>
@@ -69,9 +69,42 @@
         </label>
       </div>
 
-      <label>水印文字（可选，右下角）
+      <label>文件名模板
+        <input id="templateInput" type="text" maxlength="80" value="{date}-{event}-{photographer}-{seq}" spellcheck="false">
+      </label>
+      <p class="note template-hint">可用占位符：<code>{date}</code> 日期、<code>{event}</code> 活动、<code>{photographer}</code> 摄影师、<code>{seq}</code> 序号（<code>{seq:2}</code> 两位）。设置会自动记住，下次打开不用重填。</p>
+
+      <label>水印文字（可选）
         <input id="watermarkInput" type="text" maxlength="60" placeholder="例如：校园全媒体中心">
       </label>
+      <div class="grid two">
+        <label>水印位置
+          <select id="watermarkPositionSelect">
+            <option value="bottom-right" selected>右下角</option>
+            <option value="bottom-left">左下角</option>
+            <option value="top-right">右上角</option>
+            <option value="top-left">左上角</option>
+            <option value="center">居中</option>
+          </select>
+        </label>
+        <label>水印大小 <output id="watermarkSizeOutput">100%</output>
+          <input id="watermarkSizeInput" type="range" min="50" max="200" value="100">
+        </label>
+        <label>水印透明度 <output id="watermarkOpacityOutput">92%</output>
+          <input id="watermarkOpacityInput" type="range" min="10" max="100" value="92">
+        </label>
+      </div>
+      <div class="preview-box">
+        <div class="preview-head">
+          <strong>水印效果预览</strong>
+          <div class="actions">
+            <button id="previewPrevButton" type="button" class="ghost" disabled>上一张</button>
+            <button id="previewNextButton" type="button" class="ghost" disabled>下一张</button>
+          </div>
+        </div>
+        <canvas id="watermarkPreview" width="720" height="450"></canvas>
+        <p id="previewLabel" class="note">选好照片后，这里实时显示加水印后的效果，和导出一致。</p>
+      </div>
 
       <label class="check">
         <input id="contactSheetInput" type="checkbox" checked>
@@ -108,12 +141,16 @@
       <ol id="photoList" class="photo-list"></ol>
 
       <button id="exportButton" type="button" class="primary" disabled>处理并下载 ZIP</button>
+      <div id="progressWrap" class="progress-wrap" hidden>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <p id="progressText" class="progress-text"></p>
+      </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <span>Campus Photo Kit v0.1 · MIT License</span>
+    <span>Campus Photo Kit v0.2 · MIT License</span>
     <span>为高校全媒体中心、摄影社团与校园活动记录而做。</span>
   </footer>
 

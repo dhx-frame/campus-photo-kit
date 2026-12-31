@@ -1,1 +1,11 @@
-{"description":"A privacy-first photo archiving tool for campus media centers and photography clubs.","license":"MIT","name":"campus-photo-kit","private":true,"scripts":{"start":"python3 -m http.server 4173","test":"node tests/utils.test.mjs"},"version":"0.1.0"}
+{
+  "description": "A privacy-first photo archiving tool for campus media centers and photography clubs.",
+  "license": "MIT",
+  "name": "campus-photo-kit",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "test": "node tests/utils.test.mjs"
+  },
+  "version": "0.2.0"
+}

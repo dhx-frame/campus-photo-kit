@@ -279,3 +279,40 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .photo-item { grid-template-columns: 58px minmax(0, 1fr) auto; }
   .photo-item img { width: 58px; height: 48px; }
 }
+
+.template-hint { margin: -6px 0 14px; }
+.template-hint code { color: var(--accent-dark); font-weight: 700; }
+
+.photo-item { cursor: grab; }
+.photo-item.dragging-item { opacity: 0.45; }
+.photo-controls { display: flex; align-items: center; gap: 2px; }
+.move-button {
+  min-height: 34px; min-width: 30px; padding: 5px 6px;
+  background: transparent; color: #46524b; font-size: 0.95rem;
+}
+
+.progress-wrap { margin-top: 14px; }
+.progress-track {
+  height: 10px; border-radius: 999px; background: var(--accent-soft);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%; width: 0; border-radius: 999px; background: var(--accent);
+  transition: width 0.15s ease;
+}
+.progress-text { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+.preview-box {
+  margin-top: 16px; padding: 14px; border: 1px solid var(--line);
+  border-radius: 14px; background: #fbfaf5;
+}
+.preview-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 10px;
+}
+.preview-head .ghost { min-height: 34px; padding: 5px 12px; }
+#watermarkPreview {
+  display: block; width: 100%; height: auto; border-radius: 10px;
+  background: #e8e3d8;
+}
+.preview-box .note { margin-top: 8px; overflow-wrap: anywhere; }

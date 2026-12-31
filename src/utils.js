@@ -37,6 +37,115 @@
     return parts.join('-') + '.' + ext;
   }
 
+
+  var DEFAULT_NAME_TEMPLATE = '{date}-{event}-{photographer}-{seq}';
+
+  /*
+   * Editable file-name template. Supported tokens:
+   *   {date} {event} {photographer} {seq} {seq:2} (zero-pad width 1-6)
+   * Empty segments and unknown tokens are dropped, separators collapsed.
+   * Falls back to the default template when the result would be empty.
+   */
+  function applyNameTemplate(template, options) {
+    var values = {
+      date: sanitizeSegment(options.date, 'undated'),
+      event: sanitizeSegment(options.event, 'event'),
+      photographer: sanitizeSegment(options.photographer, ''),
+    };
+    var sequence = Math.max(1, Number(options.sequence) || 1);
+    var rendered = String(template || '')
+      .replace(/\{seq(?::(\d+))?\}/g, function (match, width) {
+        var pad = Math.min(6, Math.max(1, Number(width) || 3));
+        return String(sequence).padStart(pad, '0');
+      })
+      .replace(/\{(date|event|photographer)\}/g, function (match, key) {
+        return values[key];
+      })
+      .replace(/\{[a-z]+(?::\d+)?\}/gi, '')
+      .replace(/[\\/:*?"<>|]/g, '-')
+      .replace(/\s+/g, '-')
+      .replace(/-{2,}/g, '-')
+      .replace(/_{2,}/g, '_')
+      .replace(/^[-_]+|[-_]+$/g, '');
+    if (!rendered) {
+      return applyNameTemplate(DEFAULT_NAME_TEMPLATE, options);
+    }
+    return rendered + '.' + extensionForFormat(options.format);
+  }
+
+  /* Make a list of names unique by appending -2, -3, ... before the extension. */
+  function ensureUniqueNames(names) {
+    var seen = {};
+    return names.map(function (name) {
+      if (!seen[name]) { seen[name] = 1; return name; }
+      seen[name] += 1;
+      var dot = name.lastIndexOf('.');
+      var stem = dot > 0 ? name.slice(0, dot) : name;
+      var ext = dot > 0 ? name.slice(dot) : '';
+      var candidate = stem + '-' + seen[name] + ext;
+      while (seen[candidate]) {
+        seen[name] += 1;
+        candidate = stem + '-' + seen[name] + ext;
+      }
+      seen[candidate] = 1;
+      return candidate;
+    });
+  }
+
+  /* Identity key used to skip the same file added twice. */
+  function fileKey(file) {
+    return [file.name, file.size, file.lastModified || 0].join('|');
+  }
+
+  /* Return a new array with the item at `from` moved to index `to`. */
+  function moveItem(list, from, to) {
+    var copy = list.slice();
+    if (from < 0 || from >= copy.length) return copy;
+    var target = Math.min(copy.length - 1, Math.max(0, to));
+    var item = copy.splice(from, 1)[0];
+    copy.splice(target, 0, item);
+    return copy;
+  }
+
+
+  /*
+   * Watermark geometry shared by the live preview and the final export,
+   * so what the user sees is exactly what gets written into the photo.
+   * options: { position: 'bottom-right'|'bottom-left'|'top-right'|'top-left'|'center',
+   *            size: 0.5-2 multiplier (default 1), opacity: 0-1 (default 0.92) }
+   */
+  function watermarkLayout(width, height, options) {
+    var opts = options || {};
+    var sizeScale = Math.min(2, Math.max(0.5, Number(opts.size) || 1));
+    var opacity = opts.opacity == null ? 0.92
+      : Math.min(1, Math.max(0, Number(opts.opacity)));
+    var fontSize = Math.max(12, Math.round(Math.min(width, height) * 0.032 * sizeScale));
+    var padding = Math.max(10, Math.round(fontSize * 0.75));
+    var position = opts.position || 'bottom-right';
+    var layout = {
+      fontSize: fontSize,
+      padding: padding,
+      opacity: opacity,
+      maxWidth: Math.max(10, width - padding * 2),
+      textAlign: 'right',
+      textBaseline: 'bottom',
+      x: width - padding,
+      y: height - padding,
+    };
+    if (position === 'bottom-left') {
+      layout.textAlign = 'left'; layout.x = padding;
+    } else if (position === 'top-right') {
+      layout.textBaseline = 'top'; layout.y = padding;
+    } else if (position === 'top-left') {
+      layout.textAlign = 'left'; layout.textBaseline = 'top';
+      layout.x = padding; layout.y = padding;
+    } else if (position === 'center') {
+      layout.textAlign = 'center'; layout.textBaseline = 'middle';
+      layout.x = Math.round(width / 2); layout.y = Math.round(height / 2);
+    }
+    return layout;
+  }
+
   function fitDimensions(width, height, preset, mode) {
     if (!preset || !preset.width || !preset.height) {
       return { width: width, height: height, crop: null };
@@ -193,7 +302,13 @@
   }
 
   return {
+    DEFAULT_NAME_TEMPLATE: DEFAULT_NAME_TEMPLATE,
     sanitizeSegment: sanitizeSegment,
+    applyNameTemplate: applyNameTemplate,
+    ensureUniqueNames: ensureUniqueNames,
+    fileKey: fileKey,
+    moveItem: moveItem,
+    watermarkLayout: watermarkLayout,
     extensionForFormat: extensionForFormat,
     buildFileName: buildFileName,
     fitDimensions: fitDimensions,
